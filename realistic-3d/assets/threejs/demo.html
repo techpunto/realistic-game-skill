@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Realism kit demo</title>
+<style>html,body{margin:0;height:100%;background:#111;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
+<!-- Serve this folder over http (python3 -m http.server) and open demo.html?hdri=sky.hdr&scan=tex/mud ; both are optional. -->
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import * as R from './realism.js';
+const q = new URLSearchParams(location.search), load = f => new THREE.TextureLoader().loadAsync(f), scan = q.get('scan');
+const S = await R.stage({ hdri: q.get('hdri') || undefined, quality: q.has('quality') ? +q.get('quality') : undefined, exposure: .9, sunPower: 5 }), { scene, camera, tick } = S, sun = S.sun.position.clone().normalize();
+const add = (...a) => (scene.add(...a), a[0]), solid = m => { m.castShadow = m.receiveShadow = true; return m; }, live = m => { tick.push(m.userData.tick); return add(m); };
+const earth = scan ? { map: await load(scan + '_diff.jpg'), normalMap: await load(scan + '_nor.jpg'), arm: await load(scan + '_arm.jpg'), height: await load(scan + '_disp.png') } : R.proceduralTextures({ color: [92, 74, 50] });
+const bend = z => 6 + Math.sin(z * .18) * 1.6, land = R.terrain(), h = land.userData.heightAt, p = land.attributes.position;
+for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) - 1.6 * Math.exp(-(((p.getX(i) - bend(p.getZ(i))) / 2) ** 2))); // the stream bed
+land.computeVertexNormals();
+add(solid(new THREE.Mesh(land, R.surface({ ...earth, depth: .05, wear: 0 }))));
+const w = live(R.water({ size: 60, flow: (x, z) => { const a = Math.atan2(1, Math.cos(z * .18) * .29); return [Math.cos(a) * .7, Math.sin(a) * .7]; }, resolution: S.quality ? 1024 : 512, sun })); w.position.y = -.35;
+const stone = R.surface({ ...R.proceduralTextures({ color: [150, 140, 122], cells: 4 }), depth: .03 });
+for (const [x, y, z, a, b, c] of [[-3.4, 1.7, -3, .7, 3.4, .7], [-1.4, 1.7, -3, .7, 3.4, .7], [2.4, 1.7, -3, .7, 3.4, .7], [-2.4, 3.65, -3, 3, .5, .9]]) { const m = add(solid(new THREE.Mesh(R.boxUv(new RoundedBoxGeometry(a, b, c, 4, .05).translate(x, 0, 0), 1.6), stone))); m.position.set(0, y, z); }
+const t = R.fractalTree(), bark = R.surface({ ...R.proceduralTextures({ color: [70, 50, 34], cells: 8 }), depth: .02, wear: 0 }), leaf = R.leafMaterial(), spots = [[-8, -5], [-5, -11], [1, -12], [10.5, -7], [12, -13], [-12, -12], [-13, 0], [11, 1]].map(([x, z]) => [x, h(x, z), z]);
+add(R.scatter(t.bark, bark, spots), R.scatter(t.leaves, leaf, spots)); tick.push(dt => leaf.userData.time.value += dt);
+const fire = live(R.smoke({ sun })), ember = live(R.sparks()); fire.position.set(.5, 0, -3.4); ember.position.set(.5, .2, -3.4);
+const lamp = new THREE.PointLight(0xff8a3c, 30, 14); lamp.position.set(.5, 1.2, -3); add(lamp);
+const marks = add(R.tracks()); for (let i = 0; i < 60; i++) for (const s of [-.75, .75]) { const z = 9 - i * .3, x = -3 + Math.sin(i * .09) * 1.4 + s; marks.userData.add(new THREE.Vector3(x, h(x, z), z), Math.cos(i * .09) * .4, .3, .34); }
+let time = 0; const fps = []; window.kit = { S, fps, frozen: false };
+S.start(dt => { time += dt; fps.push(dt); if (fps.length > 240) fps.shift(); const a = kit.frozen ? 0 : Math.sin(time * .25) * .35; camera.position.set(Math.sin(a) * 11 - .5, 2.1, Math.cos(a) * 11 - 2); camera.lookAt(.3, 1.7, -3); });
+document.title = 'ready';
+</script></html>
