@@ -1,9 +1,9 @@
 ---
-name: realistic-3d
+name: realistic-game-skill
 description: Default realism recipe for anything rendered in 3D. Use it whenever the user wants to build, improve or render a 3D game, 3D animation, 3D scene, product shot, fly-through, cinematic or browser 3D experience, in Unity, Blender, three.js, Unreal, Godot or anything else, even if they never say "realistic", "graphics" or "AAA". Applies 21 techniques by default (displacement mapping, fractal trees, alpha masking, procedural textures, soft shadows, ambient occlusion, planar reflection, flow maps, particles, volumetric lighting, emissive with bloom, photogrammetry, high-poly models, ridged noise, HDRI lighting, shadow maps, edge wear, volumetric smoke, skid decals, instanced particles, motion blur with colour grade) and ships ready code for Blender, three.js and Unity plus a way to prove each one works. Also use when a 3D scene looks flat, plastic, fake, cheap or "like a tech demo". Not for 2D games, flat motion graphics, or CAD parts for manufacture.
 ---
 
-# Realistic 3D
+# Realistic Game Skill
 
 People judge a 3D picture in the first second, and what gives it away is almost never one missing effect. It is light that disagrees with the sky, corners that do not darken, edges that are razor sharp, and surfaces that repeat. The 21 techniques below cover those faults together, so apply all of them by default and drop one only for a reason you can name.
 
